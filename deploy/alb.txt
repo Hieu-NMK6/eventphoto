@@ -1,0 +1,1 @@
+arn:aws:elasticloadbalancing:ap-southeast-2:000029643784:loadbalancer/app/eventphoto-alb/662ee2f0fbc02287	eventphoto-alb-934376091.ap-southeast-2.elb.amazonaws.com

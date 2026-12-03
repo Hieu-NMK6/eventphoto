@@ -1,0 +1,12 @@
+{
+  "ImageId": "ami-0d77ab316fab40dca",
+  "InstanceType": "t3.micro",
+  "KeyName": "eventphoto-key",
+  "IamInstanceProfile": {"Name": "eventphoto-ec2-profile"},
+  "SecurityGroupIds": ["sg-0ae25f20d092a5b74"],
+  "MetadataOptions": {"HttpTokens": "required", "HttpEndpoint": "enabled", "HttpPutResponseHopLimit": 1},
+  "TagSpecifications": [
+    {"ResourceType": "instance", "Tags": [{"Key": "Project", "Value": "EventPhoto"}, {"Key": "Name", "Value": "eventphoto-asg"}]},
+    {"ResourceType": "volume", "Tags": [{"Key": "Project", "Value": "EventPhoto"}, {"Key": "Name", "Value": "eventphoto-asg"}]}
+  ]
+}

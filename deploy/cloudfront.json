@@ -1,0 +1,39 @@
+{
+  "DistributionConfig": {
+    "CallerReference": "eventphoto-20261130",
+    "Comment": "eventphoto - HTTPS truoc ALB",
+    "Enabled": true,
+    "PriceClass": "PriceClass_200",
+    "HttpVersion": "http2",
+    "Origins": {
+      "Quantity": 1,
+      "Items": [
+        {
+          "Id": "eventphoto-alb",
+          "DomainName": "eventphoto-alb-934376091.ap-southeast-2.elb.amazonaws.com",
+          "CustomOriginConfig": {
+            "HTTPPort": 80,
+            "HTTPSPort": 443,
+            "OriginProtocolPolicy": "http-only",
+            "OriginSslProtocols": {"Quantity": 1, "Items": ["TLSv1.2"]},
+            "OriginReadTimeout": 60,
+            "OriginKeepaliveTimeout": 5
+          }
+        }
+      ]
+    },
+    "DefaultCacheBehavior": {
+      "TargetOriginId": "eventphoto-alb",
+      "ViewerProtocolPolicy": "redirect-to-https",
+      "AllowedMethods": {
+        "Quantity": 7,
+        "Items": ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"],
+        "CachedMethods": {"Quantity": 2, "Items": ["GET", "HEAD"]}
+      },
+      "Compress": true,
+      "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+      "OriginRequestPolicyId": "216adef6-5c7f-47e4-b989-5492eafa07d3"
+    }
+  },
+  "Tags": {"Items": [{"Key": "Project", "Value": "EventPhoto"}]}
+}

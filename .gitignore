@@ -1,0 +1,12 @@
+# Khóa riêng để đăng nhập máy chủ: không bao giờ đưa lên
+*.pem
+
+# Tệp sinh ra khi chạy Python
+__pycache__/
+*.pyc
+
+# Tệp tạm của Word, PowerPoint khi đang mở
+~$*
+
+# Thiết lập cục bộ của công cụ
+.claude/

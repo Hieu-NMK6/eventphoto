@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tải ảnh sự kiện{% endblock %}
+{% block heading %}Tải ảnh sự kiện{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/upload" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="event">Tên sự kiện</label>
+  <input type="text" id="event" name="event" required maxlength="100" placeholder="VD: Team building 2026">
+  <label for="photo">Ảnh (JPG/PNG, tối đa 5MB)</label>
+  <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required>
+  <button type="submit">Tải lên</button>
+</form>
+<p class="muted">Ảnh được kiểm duyệt tự động và gắn nhãn bằng Amazon Rekognition.</p>
+{% endblock %}

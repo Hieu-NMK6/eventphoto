@@ -1,0 +1,5 @@
+# Kịch bản và tệp chạy trên máy chủ Linux phải giữ kiểu xuống dòng LF, kể cả khi lấy về trên Windows
+*.sh       text eol=lf
+*.service  text eol=lf
+*.out      text eol=lf
+*.py       text eol=lf

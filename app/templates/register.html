@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký{% endblock %}
+{% block heading %}Đăng ký tài khoản{% endblock %}
+{% block content %}
+<form class="card" method="post" action="/register">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Tên đăng nhập (3-30 ký tự: a-z, 0-9, . _)</label>
+  <input type="text" id="username" name="username" required minlength="3" maxlength="30" pattern="[a-z0-9_.]+" autocomplete="username">
+  <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+  <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+  <button type="submit">Tạo tài khoản</button>
+</form>
+<p class="muted">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
+{% endblock %}

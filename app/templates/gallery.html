@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Thư viện ảnh{% endblock %}
+{% block heading %}Thư viện ảnh{% endblock %}
+{% block content %}
+<form class="card" method="get" action="/gallery">
+  <label for="event">Sự kiện</label>
+  <input type="text" id="event" name="event" value="{{ event }}" placeholder="Để trống = tất cả">
+  <label for="label">Nhãn</label>
+  <input type="text" id="label" name="label" value="{{ label }}" placeholder="VD: Person, Food, Building">
+  <button type="submit">Lọc</button>
+</form>
+<p class="muted">{{ items|length }} ảnh. Liên kết có hiệu lực 10 phút.</p>
+<div class="grid">
+{% for it in items %}
+  <div class="item">
+    <a href="{{ it.original_url }}" target="_blank" rel="noopener"><img src="{{ it.thumb_url }}" alt="{{ it.filename }}"></a>
+    <div><strong>{{ it.event }}</strong></div>
+    <div class="muted">{{ it.created_at }}</div>
+    <div class="labels">{% for l in it.labels %}<span>{{ l }}</span>{% endfor %}</div>
+    <form method="post" action="/delete/{{ it.photo_id }}" onsubmit="return confirm('Xóa ảnh này? Không thể khôi phục.')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="event" value="{{ event }}">
+      <input type="hidden" name="label" value="{{ label }}">
+      <button type="submit" class="danger">Xóa</button>
+    </form>
+  </div>
+{% else %}
+  <p>Chưa có ảnh nào.</p>
+{% endfor %}
+</div>
+{% endblock %}
