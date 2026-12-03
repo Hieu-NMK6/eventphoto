@@ -1,6 +1,6 @@
 # Kịch bản demo EventPhoto trên giao diện web AWS (không dùng dòng lệnh)
 
-Toàn bộ thao tác dưới đây làm bằng chuột trên AWS Console và trên trang web EventPhoto. Thời lượng khoảng 15–20 phút.
+Toàn bộ thao tác dưới đây làm bằng chuột trên AWS Console và trên trang web EventPhoto, trừ *Phần dự phòng* (sửa web tại lớp) cần SSH. Thời lượng khoảng 15–20 phút.
 
 Tên nút ghi theo giao diện tiếng Anh của AWS Console; AWS thỉnh thoảng đổi chữ trên nút nên có thể lệch đôi chút.
 
@@ -115,6 +115,35 @@ Chỉ làm nếu còn thời gian, vì thay xong hai máy mất khoảng 6 phút
 2. *Minimum healthy percentage*: 100, *Maximum healthy percentage*: 150 ▸ **Start**.
 3. Trong lúc chạy, F5 ở `/health`: không lần nào lỗi, tên máy đổi dần sang máy mới.
 4. Tab **Targets** có lúc hiện 3 máy (thêm máy mới trước, rút máy cũ sau).
+
+## Phần dự phòng. Giáo viên yêu cầu sửa web ngay tại lớp (5–10 phút)
+
+Đây là phần duy nhất cần dòng lệnh, vì máy chủ chưa cài SSM nên phải vào bằng SSH. Mang **laptop của mình** (có thư mục dự án và tệp `eventphoto-key.pem`). Không chép tệp khóa sang máy của trường.
+
+Mã đang chạy nằm trên mỗi máy chủ tại `/opt/eventphoto/app/app.py`, giao diện ở `/opt/eventphoto/app/templates/`. Bản gốc trên laptop là [app/app.py](app/app.py) và [app/templates/](app/templates/).
+
+1. **Mở cổng SSH cho IP của trường**: EC2 ▸ **Security Groups** ▸ `eventphoto-sg` ▸ **Edit inbound rules** ▸ **Add rule**. *Type* = **SSH**, *Source* = **My IP** ▸ **Save rules**. Không xóa các rule đang có.
+2. **Lấy IP hai máy**: EC2 ▸ **Instances**, lọc `eventphoto-asg`, chép **Public IPv4 address** của cả hai máy.
+3. **Vào máy thứ nhất** (Git Bash, đứng trong thư mục dự án):
+
+   ```bash
+   ssh -i eventphoto-key.pem ubuntu@<IP_MÁY_1>
+   sudo cp /opt/eventphoto/app/app.py /opt/eventphoto/app/app.py.bak   # sao lưu trước khi sửa
+   sudo nano /opt/eventphoto/app/app.py                                # hoặc tệp trong templates/
+   sudo systemctl restart eventphoto
+   sudo systemctl status eventphoto                                    # phải thấy active (running)
+   ```
+
+   Nếu báo lỗi: xem lý do bằng `sudo journalctl -u eventphoto -n 30`. Muốn quay lại bản cũ thì chép `app.py.bak` đè lên `app.py` rồi restart.
+4. **Đợi máy thứ nhất Healthy** trong tab **Target Groups ▸ Targets**, rồi mới làm lại bước 3 cho máy thứ hai. Sửa lần lượt để luôn còn một máy phục vụ. Nếu cả hai máy cùng hỏng, Auto Scaling có thể thay máy và phần vừa sửa sẽ mất.
+5. **Xem kết quả**: mở web qua CloudFront, bấm **Ctrl+F5**. Nếu mới sửa một máy thì F5 nhiều lần sẽ lúc thấy bản mới, lúc thấy bản cũ.
+
+Nếu không mang được laptop: dùng **EC2 ▸ Instances ▸ chọn máy ▸ Connect ▸ EC2 Instance Connect** để mở cửa sổ dòng lệnh ngay trên trình duyệt. Trước đó phải thêm vào `eventphoto-sg` một rule **SSH** có *Source* là prefix list `com.amazonaws.ap-southeast-2.ec2-instance-connect`. Cách này chưa thử trên hệ thống của nhóm, nên tập trước ở nhà.
+
+Sau buổi học:
+
+- Xóa rule SSH của IP trường trong `eventphoto-sg` (và rule EC2 Instance Connect nếu đã thêm).
+- Phần sửa trực tiếp trên máy sẽ mất khi Auto Scaling thay máy. Muốn giữ lâu dài, sửa giống như vậy trong [app/app.py](app/app.py) trên laptop rồi làm theo mục **Phát hành mã mới** trong [README.md](README.md).
 
 ## Sau buổi demo
 

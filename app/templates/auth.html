@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block style %}
+  .auth { display: grid; grid-template-columns: 1fr 1fr; max-width: 920px; margin: 12px auto 0; padding: 0; overflow: hidden; }
+  .auth .side { position: relative; padding: 40px 36px; color: #fff; background: linear-gradient(140deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%); display: flex; flex-direction: column; justify-content: flex-end; min-height: 440px; }
+  .auth .side::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 20%, rgba(255,255,255,.25), transparent 45%), radial-gradient(circle at 85% 70%, rgba(255,255,255,.15), transparent 40%); }
+  .auth .side > * { position: relative; }
+  .auth .side h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
+  .auth .side p { margin: 0; opacity: .9; }
+  .auth .side ul { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+  .auth .side li::before { content: "✓"; display: inline-block; width: 22px; font-weight: 700; }
+  .auth .form { padding: 40px 36px; }
+  .auth .form h1 { margin: 0 0 4px; font-size: 24px; }
+  .auth .form .sub { margin: 0 0 24px; color: var(--muted); }
+  .auth .switch { margin: 18px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+  @media (max-width: 760px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth .side { min-height: 0; padding: 28px 24px; }
+    .auth .side ul { display: none; }
+    .auth .form { padding: 28px 24px; }
+  }
+{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+<div class="card auth">
+  <div class="side">
+    <h2>Lưu giữ khoảnh khắc sự kiện</h2>
+    <p>Tải ảnh lên, hệ thống tự kiểm duyệt và gắn nhãn để bạn tìm lại nhanh chóng.</p>
+    <ul>
+      <li>Tự chặn ảnh có nội dung nhạy cảm</li>
+      <li>Tìm ảnh theo sự kiện hoặc theo nhãn</li>
+      <li>Ảnh lưu riêng tư, chỉ bạn xem được</li>
+    </ul>
+  </div>
+  <div class="form">
+    <h1>{% block auth_title %}{% endblock %}</h1>
+    <p class="sub">{% block auth_sub %}{% endblock %}</p>
+    {% include "_flashes.html" %}
+    {% block form %}{% endblock %}
+    <p class="switch">{% block switch %}{% endblock %}</p>
+  </div>
+</div>
+{% endblock %}

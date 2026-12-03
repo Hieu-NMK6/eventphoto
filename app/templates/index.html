@@ -1,14 +1,96 @@
 {% extends "base.html" %}
 {% block title %}Tải ảnh sự kiện{% endblock %}
-{% block heading %}Tải ảnh sự kiện{% endblock %}
+{% block style %}
+  .upload-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 220px; padding: 24px; text-align: center; border: 2px dashed var(--border); border-radius: 12px; background: var(--surface-2); cursor: pointer; transition: border-color .15s, background .15s; font-weight: 400; margin: 0; }
+  .drop:hover, .drop.dragging { border-color: var(--primary); background: var(--primary-soft); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop .icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+  .drop strong { font-size: 15px; }
+  .drop img { max-width: 100%; max-height: 260px; border-radius: 10px; display: none; }
+  .drop.has-file img { display: block; }
+  .drop.has-file .icon, .drop.has-file .prompt { display: none; }
+  .file-info { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+  .file-info.bad { color: var(--danger); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .steps li { display: flex; gap: 12px; }
+  .steps .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 13px; }
+  .steps b { display: block; font-size: 14px; }
+  .steps span { color: var(--muted); font-size: 13px; }
+  .card h2 { margin: 0 0 16px; font-size: 16px; }
+  @media (max-width: 820px) { .upload-layout { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block before_flash %}
+<div class="page-head">
+  <h1>Tải ảnh sự kiện</h1>
+  <p>Ảnh được kiểm duyệt và gắn nhãn tự động trước khi lưu vào thư viện.</p>
+</div>
+{% endblock %}
 {% block content %}
-<form class="card" method="post" action="/upload" enctype="multipart/form-data">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label for="event">Tên sự kiện</label>
-  <input type="text" id="event" name="event" required maxlength="100" placeholder="VD: Team building 2026">
-  <label for="photo">Ảnh (JPG/PNG, tối đa 5MB)</label>
-  <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required>
-  <button type="submit">Tải lên</button>
-</form>
-<p class="muted">Ảnh được kiểm duyệt tự động và gắn nhãn bằng Amazon Rekognition.</p>
+<div class="upload-layout">
+  <form class="card" id="upload-form" method="post" action="/upload" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="event">Tên sự kiện</label>
+      <input type="text" id="event" name="event" required maxlength="100" placeholder="VD: Team building 2026">
+    </div>
+    <div class="field">
+      <label for="photo">Ảnh <span class="hint">· JPG hoặc PNG, tối đa 5MB</span></label>
+      <label class="drop" id="drop">
+        <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png" required>
+        <span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span>
+        <span class="prompt"><strong>Kéo thả ảnh vào đây</strong><br><span class="muted">hoặc bấm để chọn từ máy</span></span>
+        <img id="preview" alt="Ảnh xem trước">
+      </label>
+      <div class="file-info" id="file-info" aria-live="polite"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="submit"><span class="spinner" aria-hidden="true"></span><span class="txt">Tải lên</span></button>
+  </form>
+
+  <aside class="card">
+    <h2>Ảnh của bạn sẽ đi qua</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><div><b>Kiểm duyệt nội dung</b><span>Rekognition chặn ảnh nhạy cảm, ảnh bị chặn không được lưu.</span></div></li>
+      <li><span class="num">2</span><div><b>Gắn nhãn tự động</b><span>Nhận diện vật thể, cảnh vật với độ tin cậy từ 80%.</span></div></li>
+      <li><span class="num">3</span><div><b>Tạo ảnh thu nhỏ</b><span>Bản 300×300 để thư viện tải nhanh.</span></div></li>
+      <li><span class="num">4</span><div><b>Lưu trữ riêng tư</b><span>Ảnh nằm trong S3 khóa kín, chỉ xem qua liên kết có hạn 10 phút.</span></div></li>
+    </ol>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var MAX = 5 * 1024 * 1024;
+  var form = document.getElementById('upload-form');
+  var input = document.getElementById('photo');
+  var drop = document.getElementById('drop');
+  var preview = document.getElementById('preview');
+  var info = document.getElementById('file-info');
+  var btn = document.getElementById('submit');
+
+  function show() {
+    var f = input.files[0];
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    if (!f) { drop.classList.remove('has-file'); info.textContent = ''; return; }
+    preview.src = URL.createObjectURL(f);
+    drop.classList.add('has-file');
+    var mb = (f.size / 1024 / 1024).toFixed(2);
+    var tooBig = f.size > MAX;
+    info.className = 'file-info' + (tooBig ? ' bad' : '');
+    info.textContent = f.name + ' · ' + mb + ' MB' + (tooBig ? ' — vượt quá 5MB' : '');
+  }
+  input.addEventListener('change', show);
+  ['dragenter', 'dragover'].forEach(function (e) { drop.addEventListener(e, function () { drop.classList.add('dragging'); }); });
+  ['dragleave', 'drop'].forEach(function (e) { drop.addEventListener(e, function () { drop.classList.remove('dragging'); }); });
+  form.addEventListener('submit', function (e) {
+    var f = input.files[0];
+    if (f && f.size > MAX) { e.preventDefault(); info.focus(); return; }
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.txt').textContent = 'Đang kiểm duyệt và xử lý…';
+  });
+  // quay lại trang bằng nút Back thì mở lại nút
+  window.addEventListener('pageshow', function () { btn.disabled = false; btn.classList.remove('loading'); btn.querySelector('.txt').textContent = 'Tải lên'; });
+})();
+</script>
 {% endblock %}

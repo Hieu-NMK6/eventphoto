@@ -1,15 +1,20 @@
-{% extends "base.html" %}
+{% extends "auth.html" %}
 {% block title %}Đăng nhập{% endblock %}
-{% block heading %}Đăng nhập{% endblock %}
-{% block content %}
-<form class="card" method="post" action="/login">
+{% block auth_title %}Chào mừng trở lại{% endblock %}
+{% block auth_sub %}Đăng nhập để tải và xem ảnh sự kiện của bạn.{% endblock %}
+{% block form %}
+<form method="post" action="/login">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="next" value="{{ next }}">
-  <label for="username">Tên đăng nhập</label>
-  <input type="text" id="username" name="username" required maxlength="30" autocomplete="username">
-  <label for="password">Mật khẩu</label>
-  <input type="password" id="password" name="password" required autocomplete="current-password">
-  <button type="submit">Đăng nhập</button>
+  <div class="field">
+    <label for="username">Tên đăng nhập</label>
+    <input type="text" id="username" name="username" required maxlength="30" autocomplete="username" autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Mật khẩu</label>
+    <input type="password" id="password" name="password" required autocomplete="current-password">
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
 </form>
-<p class="muted">Chưa có tài khoản? <a href="/register">Đăng ký</a></p>
 {% endblock %}
+{% block switch %}Chưa có tài khoản? <a href="/register">Đăng ký</a>{% endblock %}

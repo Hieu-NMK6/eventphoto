@@ -1,31 +1,110 @@
 {% extends "base.html" %}
 {% block title %}Thư viện ảnh{% endblock %}
-{% block heading %}Thư viện ảnh{% endblock %}
-{% block content %}
-<form class="card" method="get" action="/gallery">
-  <label for="event">Sự kiện</label>
-  <input type="text" id="event" name="event" value="{{ event }}" placeholder="Để trống = tất cả">
-  <label for="label">Nhãn</label>
-  <input type="text" id="label" name="label" value="{{ label }}" placeholder="VD: Person, Food, Building">
-  <button type="submit">Lọc</button>
-</form>
-<p class="muted">{{ items|length }} ảnh. Liên kết có hiệu lực 10 phút.</p>
-<div class="grid">
-{% for it in items %}
-  <div class="item">
-    <a href="{{ it.original_url }}" target="_blank" rel="noopener"><img src="{{ it.thumb_url }}" alt="{{ it.filename }}"></a>
-    <div><strong>{{ it.event }}</strong></div>
-    <div class="muted">{{ it.created_at }}</div>
-    <div class="labels">{% for l in it.labels %}<span>{{ l }}</span>{% endfor %}</div>
-    <form method="post" action="/delete/{{ it.photo_id }}" onsubmit="return confirm('Xóa ảnh này? Không thể khôi phục.')">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="event" value="{{ event }}">
-      <input type="hidden" name="label" value="{{ label }}">
-      <button type="submit" class="danger">Xóa</button>
-    </form>
-  </div>
-{% else %}
-  <p>Chưa có ảnh nào.</p>
-{% endfor %}
+{% block style %}
+  .toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 16px 18px; margin-bottom: 20px; }
+  .toolbar .field { margin: 0; flex: 1 1 200px; }
+  .toolbar .actions { display: flex; gap: 8px; }
+  .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .photo { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
+  .photo:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(16,24,40,.12); }
+  .thumb { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--surface-2); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+  .photo:hover .thumb img { transform: scale(1.04); }
+  .thumb .open { position: absolute; right: 10px; bottom: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; opacity: 0; transition: opacity .15s; }
+  .photo:hover .open, .thumb:focus-visible .open { opacity: 1; }
+  .photo .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .photo .event { font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo .event:hover { color: var(--primary); }
+  .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12px; border: 1px solid var(--border); }
+  .chip:hover { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+  .chip.on { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+  .photo form { margin: 0; }
+  .del { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .del:hover { background: var(--danger-soft); color: var(--danger); }
+  .empty { text-align: center; padding: 56px 20px; }
+  .empty .icon { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+  .empty h2 { margin: 0 0 6px; font-size: 18px; }
+  .empty p { margin: 0 0 18px; color: var(--muted); }
+{% endblock %}
+{% block before_flash %}
+<div class="page-head">
+  <h1>Thư viện ảnh</h1>
+  <p>Ảnh của bạn, mới nhất ở trên. Bấm vào nhãn hoặc tên sự kiện để lọc nhanh.</p>
 </div>
+{% endblock %}
+{% block content %}
+<form class="card toolbar" method="get" action="/gallery" role="search">
+  <div class="field">
+    <label for="event">Sự kiện</label>
+    <input type="text" id="event" name="event" value="{{ event }}" placeholder="Tất cả sự kiện">
+  </div>
+  <div class="field">
+    <label for="label">Nhãn</label>
+    <input type="text" id="label" name="label" value="{{ label }}" placeholder="VD: Person, Food, Building">
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary">Lọc</button>
+    {% if event or label %}<a class="btn btn-ghost" href="/gallery">Bỏ lọc</a>{% endif %}
+  </div>
+</form>
+
+<div class="summary">
+  <span class="pill">{{ items|length }} ảnh</span>
+  {% if event %}<span class="muted">sự kiện “{{ event }}”</span>{% endif %}
+  {% if label %}<span class="muted">nhãn “{{ label }}”</span>{% endif %}
+  <span class="spacer"></span>
+  <span class="muted">Liên kết ảnh có hiệu lực 10 phút</span>
+</div>
+
+{% if items %}
+<div class="grid">
+  {% for it in items %}
+  <article class="photo">
+    <a class="thumb" href="{{ it.original_url }}" target="_blank" rel="noopener" title="Mở ảnh gốc">
+      <img src="{{ it.thumb_url }}" alt="{{ it.filename }}" loading="lazy">
+      <span class="open">Xem ảnh gốc ↗</span>
+    </a>
+    <div class="body">
+      <a class="event" href="{{ url_for('gallery', event=it.event) }}" title="Lọc theo sự kiện này">{{ it.event }}</a>
+      {% if it.labels %}
+      <div class="chips">
+        {% for l in it.labels[:8] %}<a class="chip{{ ' on' if l == label }}" href="{{ url_for('gallery', event=event, label=l) }}">{{ l }}</a>{% endfor %}
+        {% if it.labels|length > 8 %}<span class="chip" title="{{ it.labels[8:]|join(', ') }}">+{{ it.labels|length - 8 }}</span>{% endif %}
+      </div>
+      {% endif %}
+      <span class="spacer"></span>
+      <div class="meta">
+        <time datetime="{{ it.created_at }}">{{ it.created_at[:16]|replace('T', ' ') }} UTC</time>
+        <form method="post" action="/delete/{{ it.photo_id }}" onsubmit="return confirm('Xóa ảnh này? Không thể khôi phục.')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="event" value="{{ event }}">
+          <input type="hidden" name="label" value="{{ label }}">
+          <button type="submit" class="del" aria-label="Xóa ảnh {{ it.filename }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            Xóa
+          </button>
+        </form>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <div class="icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></div>
+  {% if event or label %}
+  <h2>Không có ảnh khớp bộ lọc</h2>
+  <p>Thử đổi tên sự kiện hoặc nhãn khác.</p>
+  <a class="btn btn-ghost" href="/gallery">Xem tất cả ảnh</a>
+  {% else %}
+  <h2>Chưa có ảnh nào</h2>
+  <p>Tải ảnh đầu tiên lên để bắt đầu thư viện sự kiện của bạn.</p>
+  <a class="btn btn-primary" href="/">Tải ảnh lên</a>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}

@@ -3,44 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Ảnh sự kiện{% endblock %}</title>
+<title>{% block title %}Ảnh sự kiện{% endblock %} · EventPhoto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M8 8l1.2-2h5.6L16 8h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z' fill='none' stroke='white' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12.5' r='2.6' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; background: #fafafa; color: #222; }
-  nav { display: flex; align-items: center; gap: 16px; }
-  nav .spacer { flex: 1; }
-  nav form { display: inline; }
-  nav button { margin: 0; padding: 4px 10px; }
-  .flash { padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
-  .flash.ok { background: #e6f6e6; border: 1px solid #8c8; }
-  .flash.error { background: #fdeaea; border: 1px solid #e99; }
-  form.card { background: #fff; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
-  label { display: block; margin: 10px 0 4px; font-weight: 600; }
-  input[type=text], input[type=password] { width: 100%; max-width: 400px; padding: 8px; }
-  button { margin-top: 12px; padding: 8px 18px; }
-  button.danger { margin-top: 8px; padding: 4px 12px; font-size: 13px; color: #a00; border: 1px solid #c66; background: #fff; border-radius: 4px; cursor: pointer; }
-  button.danger:hover { background: #fdeaea; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-  .item { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px; }
-  .item img { width: 100%; height: 200px; object-fit: contain; background: #eee; }
-  .labels span { display: inline-block; background: #eef; border-radius: 4px; padding: 2px 6px; margin: 2px; font-size: 12px; }
-  .muted { color: #666; font-size: 13px; }
+  :root {
+    --bg: #f5f6fa; --surface: #fff; --surface-2: #f0f1f6; --text: #1b2232; --muted: #667085;
+    --border: #e3e6ee; --primary: #4f46e5; --primary-hover: #4338ca; --primary-soft: #eef0ff;
+    --ok: #067647; --ok-soft: #e9f8ef; --danger: #c4320a; --danger-soft: #fdf0ea;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 14px rgba(16,24,40,.06);
+    --radius: 14px; --on-primary: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1320; --surface: #171c2b; --surface-2: #1f2537; --text: #e6e9f2; --muted: #98a2b8;
+      --border: #2a3147; --primary: #818cf8; --primary-hover: #a5b4fc; --primary-soft: #252b4a; --on-primary: #0f1320;
+      --ok: #4ade80; --ok-soft: #15281f; --danger: #f97066; --danger-soft: #2d1a1a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { color: var(--primary-hover); }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+
+  /* thanh trên cùng */
+  .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar .inner { max-width: 1120px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--text); }
+  .brand svg { flex: none; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { padding: 7px 14px; border-radius: 999px; color: var(--muted); font-weight: 500; }
+  .nav a:hover { background: var(--surface-2); color: var(--text); }
+  .nav a.active { background: var(--primary-soft); color: var(--primary); }
+  .spacer { flex: 1; }
+  .user { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font-weight: 700; text-transform: uppercase; font-size: 14px; }
+  .user .name { color: var(--muted); font-size: 14px; }
+  .user form { margin: 0; }
+
+  main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 28px 20px 40px; }
+  .page-head { margin-bottom: 20px; }
+  .page-head h1 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
+  .page-head p { margin: 4px 0 0; color: var(--muted); }
+
+  /* thông báo */
+  .flash { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-radius: 10px; margin: 0 0 18px; border: 1px solid; }
+  .flash.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); color: var(--ok); }
+  .flash.error { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 35%, transparent); color: var(--danger); }
+  .flash svg { flex: none; margin-top: 2px; }
+
+  /* thẻ, ô nhập, nút */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+  label { display: block; margin: 0 0 6px; font-weight: 600; font-size: 14px; }
+  .field { margin-bottom: 16px; }
+  .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+  input[type=text], input[type=password] { width: 100%; padding: 10px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
+  input[type=text]:focus, input[type=password]:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  .btn-primary { background: var(--primary); color: var(--on-primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:disabled { opacity: .7; cursor: progress; }
+  .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .btn-block { width: 100%; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.5); border-top-color: var(--on-primary); border-radius: 50%; animation: spin .7s linear infinite; display: none; }
+  .loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 18px; border-top: 1px solid var(--border); }
+
+  @media (max-width: 640px) {
+    .topbar .inner { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
+    .nav { order: 3; width: 100%; }
+    .user .name { display: none; }
+    main { padding: 20px 16px 32px; }
+    .card { padding: 18px; }
+  }
+  {% block style %}{% endblock %}
 </style>
 </head>
 <body>
-<nav>
-{% if g.user %}
-  <a href="/">Tải ảnh</a><a href="/gallery">Thư viện</a>
-  <span class="spacer"></span>
-  <span class="muted">{{ g.user }}</span>
-  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Đăng xuất</button></form>
-{% else %}
-  <a href="/login">Đăng nhập</a><a href="/register">Đăng ký</a>
-{% endif %}
-</nav>
-<h1>{% block heading %}{% endblock %}</h1>
-{% with messages = get_flashed_messages(with_categories=true) %}
-  {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
-{% endwith %}
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="{{ '/' if g.user else '/login' }}">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#4f46e5"/><path d="M8 8l1.2-2h5.6L16 8h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="2.6" fill="none" stroke="#fff" stroke-width="1.6"/></svg>
+      EventPhoto
+    </a>
+    {% if g.user %}
+    <nav class="nav" aria-label="Chính">
+      <a href="/" class="{{ 'active' if request.path == '/' }}">Tải ảnh</a>
+      <a href="/gallery" class="{{ 'active' if request.path == '/gallery' }}">Thư viện</a>
+    </nav>
+    <span class="spacer"></span>
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ g.user[0] }}</span>
+      <span class="name">{{ g.user }}</span>
+      <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-ghost btn-sm">Đăng xuất</button></form>
+    </div>
+    {% else %}
+    <span class="spacer"></span>
+    <nav class="nav" aria-label="Tài khoản">
+      <a href="/login" class="{{ 'active' if request.path == '/login' }}">Đăng nhập</a>
+      <a href="/register" class="{{ 'active' if request.path == '/register' }}">Đăng ký</a>
+    </nav>
+    {% endif %}
+  </div>
+</header>
+<main>
+{% block before_flash %}{% endblock %}
+{% block flashes %}{% include "_flashes.html" %}{% endblock %}
 {% block content %}{% endblock %}
+</main>
+<footer>EventPhoto · Amazon S3 · DynamoDB · Rekognition</footer>
 </body>
 </html>

@@ -52,11 +52,11 @@ Tài khoản: tên 3-30 ký tự (a-z, 0-9, . _), mật khẩu ≥ 6 ký tự, b
 | ALB | eventphoto-alb (subnet ở ap-southeast-2a và 2b, listener HTTP 80) |
 | Target group | eventphoto-tg (health check `/health` mỗi 15 giây, 2 lần liên tiếp) |
 | Auto Scaling group | eventphoto-asg (min 2, max 3, health check ELB, chính sách `eventphoto-cpu50`) |
-| Launch template | eventphoto-lt / lt-01498ff4e722e19d0 (phiên bản 2, t3.micro, IMDSv2 bắt buộc) |
-| AMI | ami-0d77ab316fab40dca `eventphoto-ami-20261130-v2` (đang dùng); ami-084bad2c12cae0e39 (bản trước, để rollback) |
+| Launch template | eventphoto-lt / lt-01498ff4e722e19d0 (phiên bản 3, t3.micro, IMDSv2 bắt buộc) |
+| AMI | ami-0846b66146564d1c8 `eventphoto-ami-20261203-1525` (đang dùng, giao diện mới); ami-0d77ab316fab40dca `eventphoto-ami-20261130-v2` (bản trước, để rollback); ami-084bad2c12cae0e39 (bản cũ hơn) |
 | EC2 | do Auto Scaling quản lý, ID đổi mỗi lần thay máy; xem bằng lệnh ở mục Vận hành |
 | Security group ALB | sg-08f1b30fabc2bfef6 `eventphoto-alb-sg` (80 chỉ từ prefix list CloudFront pl-b8a742d1) |
-| Security group máy | sg-0ae25f20d092a5b74 `eventphoto-sg` (80 chỉ từ SG của ALB; 22 từ 42.115.196.235/32) |
+| Security group máy | sg-0ae25f20d092a5b74 `eventphoto-sg` (80 chỉ từ SG của ALB; 22 từ 42.117.202.4/32) |
 | Key pair | eventphoto-key (file `eventphoto-key.pem`, ed25519) |
 | S3 bucket | eventphoto-000029643784 (chặn public, SSE-S3, versioning, lifecycle xóa phiên bản cũ sau 30 ngày, từ chối non-TLS) |
 | DynamoDB | eventphoto-Photos (khóa `photo_id`), eventphoto-Users (khóa `username`); on-demand, PITR 35 ngày, deletion protection |
@@ -77,7 +77,7 @@ Lưu ý: SCP của Organization chỉ cho phép region ap-southeast-2, nên khô
 | ALB (0,0252 USD/giờ + LCU 0,008 USD/LCU-giờ, lưu lượng nhỏ) | ~0,61 |
 | 4 × Public IPv4 (2 máy + 2 nút ALB, 0,005 USD/giờ) | 0,48 |
 | 2 × EBS 8 GB gp3 (0,096 USD/GB-tháng) | 0,05 |
-| Snapshot của 2 AMI (0,055 USD/GB-tháng) | ~0,01 |
+| Snapshot của 3 AMI (0,055 USD/GB-tháng) | ~0,015 |
 | S3, DynamoDB on-demand + PITR (vài trăm ảnh) | < 0,01 |
 | CloudFront, SNS, CloudWatch (trong hạn mức miễn phí) | 0 |
 | Rekognition: 2 lệnh gọi/ảnh × 0,0012 USD | 0,0024 / ảnh |
@@ -88,7 +88,7 @@ Mức này vượt ngân sách 5 USD/tháng sau khoảng 3 ngày. Khi không dem
 ## Cấu trúc mã
 
 - `app/app.py` – Flask: `/register`, `/login`, `/logout`, `/upload`, `/gallery`, `/delete/<photo_id>`, `/health`
-- `app/templates/`, `app/requirements.txt`
+- `app/templates/` (`base.html` khung chung, `auth.html` bố cục đăng nhập/đăng ký, `_flashes.html` thông báo), `app/requirements.txt`
 - `deploy/eventphoto.service` – systemd (user riêng, gunicorn cổng 80; secret trong `/etc/eventphoto.env`, nằm sẵn trong AMI nên mọi máy dùng chung)
 - `deploy/launch-template.json`, `deploy/cloudfront.json`, `deploy/s3-lifecycle.json`, `deploy/s3-bucket-policy.json` – cấu hình đã áp dụng
 - `deploy/user-data.sh` + `build-userdata.sh` – cloud-init để dựng máy từ Ubuntu trắng (dùng khi mất cả AMI)
@@ -132,6 +132,7 @@ aws autoscaling start-instance-refresh --auto-scaling-group-name eventphoto-asg 
 ```
 
 Đã chạy ngày 2026-11-30: thay 2 máy trong 342 giây, 227/227 yêu cầu `/health` trả 200.
+Đã chạy ngày 2026-12-03 (giao diện mới): thay 2 máy trong 369 giây, 240/240 yêu cầu `/health` qua CloudFront trả 200.
 
 Rollback: tạo phiên bản launch template mới trỏ về AMI trước rồi chạy lại `start-instance-refresh`.
 

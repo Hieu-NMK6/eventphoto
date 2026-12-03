@@ -1,14 +1,19 @@
-{% extends "base.html" %}
+{% extends "auth.html" %}
 {% block title %}Đăng ký{% endblock %}
-{% block heading %}Đăng ký tài khoản{% endblock %}
-{% block content %}
-<form class="card" method="post" action="/register">
+{% block auth_title %}Tạo tài khoản{% endblock %}
+{% block auth_sub %}Mỗi tài khoản có thư viện ảnh riêng, người khác không xem được.{% endblock %}
+{% block form %}
+<form method="post" action="/register">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label for="username">Tên đăng nhập (3-30 ký tự: a-z, 0-9, . _)</label>
-  <input type="text" id="username" name="username" required minlength="3" maxlength="30" pattern="[a-z0-9_.]+" autocomplete="username">
-  <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
-  <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
-  <button type="submit">Tạo tài khoản</button>
+  <div class="field">
+    <label for="username">Tên đăng nhập <span class="hint">· 3–30 ký tự: a-z, 0-9, dấu chấm, gạch dưới</span></label>
+    <input type="text" id="username" name="username" required minlength="3" maxlength="30" pattern="[a-z0-9_.]+" autocomplete="username" autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Mật khẩu <span class="hint">· tối thiểu 6 ký tự</span></label>
+    <input type="password" id="password" name="password" required minlength="6" autocomplete="new-password">
+  </div>
+  <button type="submit" class="btn btn-primary btn-block">Tạo tài khoản</button>
 </form>
-<p class="muted">Đã có tài khoản? <a href="/login">Đăng nhập</a></p>
 {% endblock %}
+{% block switch %}Đã có tài khoản? <a href="/login">Đăng nhập</a>{% endblock %}

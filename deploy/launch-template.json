@@ -1,5 +1,5 @@
 {
-  "ImageId": "ami-0d77ab316fab40dca",
+  "ImageId": "ami-0846b66146564d1c8",
   "InstanceType": "t3.micro",
   "KeyName": "eventphoto-key",
   "IamInstanceProfile": {"Name": "eventphoto-ec2-profile"},
