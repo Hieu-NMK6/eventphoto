@@ -53,7 +53,7 @@ Tài khoản: tên 3-30 ký tự (a-z, 0-9, . _), mật khẩu ≥ 6 ký tự, b
 | Target group | eventphoto-tg (health check `/health` mỗi 15 giây, 2 lần liên tiếp) |
 | Auto Scaling group | eventphoto-asg (min 2, max 3, health check ELB, chính sách `eventphoto-cpu50`) |
 | Launch template | eventphoto-lt / lt-01498ff4e722e19d0 (phiên bản 3, t3.micro, IMDSv2 bắt buộc) |
-| AMI | ami-0846b66146564d1c8 `eventphoto-ami-20261203-1525` (đang dùng, giao diện mới); ami-0d77ab316fab40dca `eventphoto-ami-20261130-v2` (bản trước, để rollback); ami-084bad2c12cae0e39 (bản cũ hơn) |
+| AMI | ami-0846b66146564d1c8 `eventphoto-ami-20261203-1525` (đang dùng, giao diện mới); ami-0d77ab316fab40dca `eventphoto-ami-20261130-v2` (bản trước, để rollback) |
 | EC2 | do Auto Scaling quản lý, ID đổi mỗi lần thay máy; xem bằng lệnh ở mục Vận hành |
 | Security group ALB | sg-08f1b30fabc2bfef6 `eventphoto-alb-sg` (80 chỉ từ prefix list CloudFront pl-b8a742d1) |
 | Security group máy | sg-0ae25f20d092a5b74 `eventphoto-sg` (80 chỉ từ SG của ALB; 22 từ 42.117.202.4/32) |
@@ -77,7 +77,7 @@ Lưu ý: SCP của Organization chỉ cho phép region ap-southeast-2, nên khô
 | ALB (0,0252 USD/giờ + LCU 0,008 USD/LCU-giờ, lưu lượng nhỏ) | ~0,61 |
 | 4 × Public IPv4 (2 máy + 2 nút ALB, 0,005 USD/giờ) | 0,48 |
 | 2 × EBS 8 GB gp3 (0,096 USD/GB-tháng) | 0,05 |
-| Snapshot của 3 AMI (0,055 USD/GB-tháng) | ~0,015 |
+| Snapshot của 2 AMI (0,055 USD/GB-tháng) | ~0,01 |
 | S3, DynamoDB on-demand + PITR (vài trăm ảnh) | < 0,01 |
 | CloudFront, SNS, CloudWatch (trong hạn mức miễn phí) | 0 |
 | Rekognition: 2 lệnh gọi/ảnh × 0,0012 USD | 0,0024 / ảnh |
