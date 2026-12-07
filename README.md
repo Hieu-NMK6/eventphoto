@@ -93,6 +93,7 @@ Mức này vượt ngân sách 5 USD/tháng sau khoảng 3 ngày. Khi không dem
 - `deploy/launch-template.json`, `deploy/cloudfront.json`, `deploy/s3-lifecycle.json`, `deploy/s3-bucket-policy.json` – cấu hình đã áp dụng
 - `deploy/user-data.sh` + `build-userdata.sh` – cloud-init để dựng máy từ Ubuntu trắng (dùng khi mất cả AMI)
 - `iam-trust.json`, `iam-policy.json` – IAM
+- `deploy/release.sh` – phát hành mã mới lên AWS (chép lên 1 máy → AMI → launch template → instance refresh)
 - `teardown.sh` – xóa toàn bộ (chưa chạy)
 
 ## Vận hành
@@ -116,7 +117,11 @@ aws ec2 authorize-security-group-ingress --group-id sg-0ae25f20d092a5b74 --proto
 
 ### Phát hành mã mới (không gián đoạn)
 
-Máy do Auto Scaling tạo từ AMI, nên sửa mã trực tiếp trên máy sẽ mất khi máy bị thay. Quy trình:
+Máy do Auto Scaling tạo từ AMI, nên sửa mã trực tiếp trên máy sẽ mất khi máy bị thay.
+
+Cách nhanh: sửa mã trong `app/` (hoặc `deploy/eventphoto.service`) rồi chạy `bash deploy/release.sh` trong Git Bash, sau khi `aws login`. Script kiểm tra cú pháp, mở SSH cho IP hiện tại (hỏi trước), chép mã lên một máy và tự trả về mã cũ nếu lỗi, hỏi xác nhận rồi đúc AMI, tạo phiên bản launch template, thay máy kèm đo `/health`, cuối cùng hỏi có xóa AMI cũ (giữ 2 bản). Script tự cập nhật `deploy/launch-template.json` và `deploy/ami-id.txt`; README thì sửa tay.
+
+Các lệnh tương đương nếu làm tay:
 
 ```bash
 IP=<public IP một máy trong ASG>; ID=<instance id máy đó>
